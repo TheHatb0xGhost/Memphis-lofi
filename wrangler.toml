@@ -1,0 +1,20 @@
+name = "lofi-dewey-radio"
+main = "src/worker.js"
+# Compatibility date: the live versions 15 and 16 (uploaded via API on Dec 24 and Dec 25, 2026)
+# report no compatibility_date. Every earlier version, 1 through 14, including the last
+# Wrangler deploy, used 2025-01-01, so that value is used here.
+compatibility_date = "2025-01-01"
+
+# Custom domains attached to this Worker
+routes = [
+  { pattern = "deweyphillipsradio.com", custom_domain = true },
+  { pattern = "www.deweyphillipsradio.com", custom_domain = true },
+  # Stopgap route: serves lofi.deweyphillipsradio.com from this Worker until Route A (AzuraCast VPS) launches.
+  { pattern = "lofi.deweyphillipsradio.com/*", zone_name = "deweyphillipsradio.com" }
+]
+
+# Optional secrets (not set on the live Worker as of this backup).
+# Only used by POST /twiml/recording-notification to send a Telegram alert.
+# Never commit their values. Set them with:
+#   npx wrangler secret put TG_BOT_TOKEN
+#   npx wrangler secret put TG_CHAT_ID
