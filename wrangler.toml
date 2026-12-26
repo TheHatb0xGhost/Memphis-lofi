@@ -18,3 +18,23 @@ routes = [
 # Never commit their values. Set them with:
 #   npx wrangler secret put TG_BOT_TOKEN
 #   npx wrangler secret put TG_CHAT_ID
+
+# Stripe test-mode secrets. Never commit their values. Set them with:
+#   npx wrangler secret put STRIPE_SECRET_KEY
+#   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+#   npx wrangler secret put STRIPE_SESSION_SECRET
+
+[vars]
+# Non-secret Stripe configuration. STRIPE_AUTOMATIC_TAX stays "false" until
+# registrations exist; leave Free Threshold Monitoring in the Dashboard.
+STRIPE_PORTAL_CONFIG_ID = "bpc_1UqljEJvTZznXWQsvy9CxMs6"
+STRIPE_AUTOMATIC_TAX = "false"
+
+# Optional KV binding for checkout operations, webhook idempotency, and
+# compare-and-set payment state. Local `wrangler dev` and unit tests fall
+# back to in-memory storage when this binding is absent.
+# Create with: npx wrangler kv namespace create STRIPE_STATE
+# Then uncomment and paste the returned namespace id:
+# [[kv_namespaces]]
+# binding = "STRIPE_STATE"
+# id = "<STRIPE_STATE_NAMESPACE_ID>"
