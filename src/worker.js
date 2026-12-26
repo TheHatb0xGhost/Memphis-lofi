@@ -1,6 +1,8 @@
 // Cloudflare Worker: lofi-dewey-radio (Production)
 // 24/7 Live Stream Web Player & Stream Edge Relay
 
+import { handleStripeRequest, isStripePath } from "./stripe.js";
+
 const GCS_BASE = "https://storage.googleapis.com/memphis-media-hub-assets/lofi-radio";
 
 const PLAYLIST = [
@@ -336,9 +338,22 @@ const HTML = `<!DOCTYPE html>
 </body>
 </html>`;
 
-addEventListener("fetch", (event) => {
-  event.respondWith(handleRequest(event.request));
-});
+function bindTelegramEnv(env) {
+  if (!env) return;
+  if (env.TG_BOT_TOKEN) globalThis.TG_BOT_TOKEN = env.TG_BOT_TOKEN;
+  if (env.TG_CHAT_ID) globalThis.TG_CHAT_ID = env.TG_CHAT_ID;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    bindTelegramEnv(env);
+    const url = new URL(request.url);
+    if (isStripePath(url.pathname)) {
+      return handleStripeRequest(request, env, ctx);
+    }
+    return handleRequest(request);
+  }
+};
 
 async function handleRequest(request) {
   const url = new URL(request.url);
@@ -429,15 +444,15 @@ async function handleRecordingNotification(request) {
   if (recordingStatus === "completed") {
     const shortSid = callSid.slice(-12).toUpperCase();
     const tgMsg = `New Dewey voicemail received\nCall: ...${shortSid}\nDuration: ${recordingDuration}s\n${recordingUrl || "No recording URL"}`;
-    if (typeof TG_BOT_TOKEN !== "undefined" && TG_BOT_TOKEN && typeof TG_CHAT_ID !== "undefined" && TG_CHAT_ID) {
+    if (typeof globalThis.TG_BOT_TOKEN !== "undefined" && globalThis.TG_BOT_TOKEN && typeof globalThis.TG_CHAT_ID !== "undefined" && globalThis.TG_CHAT_ID) {
       try {
         await fetch(
-          `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
+          `https://api.telegram.org/bot${globalThis.TG_BOT_TOKEN}/sendMessage`,
           {
             method: "POST",
             headers: { "content-type": "application/x-www-form-urlencoded" },
             body: new URLSearchParams({
-              chat_id: TG_CHAT_ID,
+              chat_id: globalThis.TG_CHAT_ID,
               text: tgMsg,
               disable_web_page_preview: "true"
             })

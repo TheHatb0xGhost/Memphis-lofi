@@ -1,0 +1,8 @@
+{
+  "name": "memphis-lofi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/stripe.test.mjs"
+  }
+}
